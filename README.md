@@ -2,15 +2,24 @@
 
 Prebuilt native renderer libraries for SJ Launcher.
 
-## Scope
+## Current verified binaries
 
-This repository stores **renderer libraries only** in this phase. Minecraft launch/runtime native libraries are intentionally out of scope and will be added in a later phase.
+| Renderer | arm64-v8a | armeabi-v7a | x86 | x86_64 | Status |
+|---|---:|---:|---:|---:|---|
+| GL4ES | Yes | Yes | Yes | Yes | Prebuilt binaries added |
+| Krypton Wrapper | — | — | — | — | Pending verified prebuilt binaries |
+| MobileGlues | — | — | — | — | Pending verified prebuilt binaries and LGPL distribution materials |
+| Mesa / OSMesa | — | — | — | — | Pending component-level license review |
+| Zink / Kopper | — | — | — | — | Pending exact dependency/license review |
+| ANGLE | — | — | — | — | Excluded until exact binary redistribution terms are verified |
+
+GL4ES binaries are copied unchanged from the pinned ZalithLauncher 2.9.3 source tree. See [manifest.json](manifest.json) and [docs/renderer-sources.json](docs/renderer-sources.json) for source revision and upstream Git blob IDs. The MIT license is retained at [renderers/gl4es/LICENSE](renderers/gl4es/LICENSE).
 
 ## Layout
 
 ```
 renderers/
-  gl4es/<abi>/
+  gl4es/<abi>/libgl4es_114.so
   krypton/<abi>/
   mobileglues/<abi>/
   angle/<abi>/
@@ -18,20 +27,20 @@ renderers/
   zink/<abi>/
 ```
 
-Supported ABI directory names:
+Supported Android ABI directory names:
 - `arm64-v8a`
 - `armeabi-v7a`
 - `x86`
 - `x86_64`
 
-## Important
+## Build and packaging policy
 
-The ABI folders are placeholders until verified prebuilt `.so` files are added. Do not package an empty folder or treat a renderer as available until its required libraries and dependencies have been built and checked for that ABI.
-
-Keep each renderer's upstream version, source revision, license, build options, required companion libraries, and SHA-256 checksums in `manifest.json`.
-
-SJ Launcher should consume a pinned release/tag rather than an unpinned branch head.
+- **No native compilation:** the GitHub Actions workflow validates and packages existing `.so` files only.
+- A renderer is available only for ABIs that contain verified binaries.
+- SJ Launcher should consume a pinned SJLibraries release, not an unpinned branch head.
+- Each package includes a manifest and SHA-256 checksums.
+- Java runtimes and Minecraft launch-support libraries are outside this renderer-only repository phase.
 
 ## Third-party licenses
 
-Each renderer keeps its upstream license text in its own folder where verified. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for attribution and redistribution notes. Third-party components retain their original licenses; the repository does not apply one blanket license to them.
+See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Each third-party component retains its own license; there is no blanket repository license for bundled binaries.
