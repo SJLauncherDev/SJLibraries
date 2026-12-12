@@ -263,6 +263,7 @@ jobs:
             SJLibraries-prebuilt-renderers.zip \
             dist/manifest.json \
             dist/SHA256SUMS \
+            dist/MobileGlues-LGPL-source.tar.gz \
             --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
             --title "SJ Prebuilt Renderer Libraries $RELEASE_TAG" \
