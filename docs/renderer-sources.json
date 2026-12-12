@@ -1,0 +1,28 @@
+{
+  "gl4es": {
+    "upstream": "https://github.com/ZalithLauncher/ZalithLauncher2",
+    "revision": "a82ffd63b77cac3803132b953c574f49bc32d793",
+    "upstream_version": "2.9.3",
+    "upstream_files": {
+      "arm64-v8a": {
+        "path": "ZalithLauncher/src/main/jniLibs/arm64-v8a/libgl4es_114.so",
+        "git_blob_sha": "53e795282115fec813628d3d19cbe54b2a69cb02"
+      },
+      "armeabi-v7a": {
+        "path": "ZalithLauncher/src/main/jniLibs/armeabi-v7a/libgl4es_114.so",
+        "git_blob_sha": "fc706fa556852e0a6b87e4b8001809e90f176b40"
+      },
+      "x86": {
+        "path": "ZalithLauncher/src/main/jniLibs/x86/libgl4es_114.so",
+        "git_blob_sha": "12f910e571346e03ed2ac457a98202b7b9d82318"
+      },
+      "x86_64": {
+        "path": "ZalithLauncher/src/main/jniLibs/x86_64/libgl4es_114.so",
+        "git_blob_sha": "b21f9355d121d636495cfe72049d46ebc3ac2227"
+      }
+    },
+    "license": "MIT",
+    "local_license": "renderers/gl4es/LICENSE",
+    "note": "Binary copied unchanged. ABI path is the upstream JNI ABI directory."
+  }
+}

@@ -10,12 +10,23 @@
   ],
   "renderers": {
     "gl4es": {
-      "status": "placeholder",
-      "version": null,
-      "source": "https://github.com/ptitSeb/gl4es",
+      "status": "prebuilt",
+      "version": "ZalithLauncher 2.9.3 bundled GL4ES",
+      "source": "https://github.com/ZalithLauncher/ZalithLauncher2",
+      "source_revision": "a82ffd63b77cac3803132b953c574f49bc32d793",
+      "upstream_path": "ZalithLauncher/src/main/jniLibs/<abi>/libgl4es_114.so",
       "license": "MIT",
       "license_file": "renderers/gl4es/LICENSE",
-      "libraries": []
+      "libraries": [
+        "libgl4es_114.so"
+      ],
+      "abis": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86",
+        "x86_64"
+      ],
+      "provenance": "Copied unchanged from the pinned upstream ZalithLauncher 2.9.3 source tree; upstream Git blob SHAs recorded in docs/renderer-sources.json."
     },
     "krypton": {
       "status": "placeholder",
