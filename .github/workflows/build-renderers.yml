@@ -108,6 +108,34 @@ jobs:
           readelf -h "$DEST" | grep -F "AArch64" >/dev/null
           echo "Built and validated Krypton Wrapper for arm64-v8a"
 
+      - name: Build pinned MobileGlues once for SJLibraries
+        shell: bash
+        run: |
+          set -euo pipefail
+          PLUGIN="$RUNNER_TEMP/mobileglues-plugin"
+          git clone https://github.com/MobileGL-Dev/MobileGlues-plugin.git "$PLUGIN"
+          git -C "$PLUGIN" checkout ed768fb3630ce01b37d0b6f52902a9c05fe64496
+          git -C "$PLUGIN" submodule update --init --recursive
+          SRC="$PLUGIN/MobileGlues"
+          test "$(git -C "$SRC" rev-parse HEAD)" = "99c5dbf69077621124bcd8ba97204aa295f7c955"
+          cmp renderers/mobileglues/LICENSE "$SRC/LICENSE"
+
+          (cd "$PLUGIN" && bash ./gradlew --no-daemon --stacktrace :MobileGlues:assembleRelease)
+          AAR="$SRC/build/outputs/aar/MobileGlues-release.aar"
+          test -s "$AAR"
+
+          DEST="renderers/mobileglues/arm64-v8a/libmobileglues.so"
+          mkdir -p "$(dirname "$DEST")"
+          unzip -p "$AAR" "jni/arm64-v8a/libmobileglues.so" > "$DEST"
+          test -s "$DEST"
+          readelf -h "$DEST" | grep -F "AArch64" >/dev/null
+
+          # Keep the exact pinned source and its build scripts available with the LGPL binary.
+          tar --exclude=.git -czf "$RUNNER_TEMP/MobileGlues-LGPL-source.tar.gz" \
+            -C "$RUNNER_TEMP" mobileglues-plugin
+          test -s "$RUNNER_TEMP/MobileGlues-LGPL-source.tar.gz"
+          echo "Built and validated MobileGlues ARM64; pinned LGPL source archive prepared."
+
       - name: Fetch pinned Mesa and Zink ARM64 libraries
         shell: bash
         run: |
@@ -200,7 +228,7 @@ jobs:
           set -euo pipefail
           mkdir -p dist
           cp -a renderers dist/
-          cp manifest.json README.md THIRD_PARTY_NOTICES.md docs/renderer-sources.json dist/
+          cp manifest.json README.md THIRD_PARTY_NOTICES.md docs/renderer-sources.json dist/\n          cp "$RUNNER_TEMP/MobileGlues-LGPL-source.tar.gz" dist/
           python3 - <<'PY'
           import hashlib, json
           from pathlib import Path
@@ -217,7 +245,7 @@ jobs:
           manifest["release"] = {
               "type": "prebuilt-renderer-package",
               "krypton_compiled_in_library_pipeline": True,
-              "sjlauncher_consumes_prebuilt_only": True,
+              "sjlauncher_consumes_prebuilt_only": True,\n              "mobileglues_lgpl_source_archive": "MobileGlues-LGPL-source.tar.gz",
               "libraries": files
           }
           (root / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
@@ -238,4 +266,4 @@ jobs:
             --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
             --title "SJ Prebuilt Renderer Libraries $RELEASE_TAG" \
-            --notes "Krypton is built once from its pinned source in the SJLibraries pipeline. SJ Launcher consumes this release as prebuilt binaries. Check manifest.json and SHA256SUMS."
+            --notes "Krypton and MobileGlues are built once from pinned sources in the SJLibraries pipeline. The MobileGlues LGPL source/build archive is included. SJ Launcher consumes this release as prebuilt binaries. Check manifest.json and SHA256SUMS."

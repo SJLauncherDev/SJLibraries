@@ -99,5 +99,17 @@
       "kopper-zink-plugin/app/src/main/assets/THIRD-PARTY-NOTICES.txt": "f9ed9978d91c51eef6591d50a9246a1a2f8cece5"
     },
     "note": "ARM64-only release asset; tarball SHA-256 is checked before extraction. The source project notes the Mesa-derived binaries are MIT and ships third-party notices; libhardware.so is a stub dependency."
+  },
+  "mobileglues": {
+    "upstream": "https://github.com/MobileGL-Dev/MobileGlues",
+    "revision": "99c5dbf69077621124bcd8ba97204aa295f7c955",
+    "plugin": "https://github.com/MobileGL-Dev/MobileGlues-plugin",
+    "plugin_revision": "ed768fb3630ce01b37d0b6f52902a9c05fe64496",
+    "build": "Pinned plugin Gradle task :MobileGlues:assembleRelease; extract jni/arm64-v8a/libmobileglues.so",
+    "packaged_file": "renderers/mobileglues/arm64-v8a/libmobileglues.so",
+    "license": "LGPL-2.1",
+    "local_license": "renderers/mobileglues/LICENSE",
+    "source_archive": "MobileGlues-LGPL-source.tar.gz",
+    "note": "Built once in SJLibraries CI. The archive contains the pinned plugin checkout, MobileGlues submodule source and build scripts; ABI is validated as AArch64."
   }
 }

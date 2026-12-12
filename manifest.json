@@ -46,12 +46,24 @@
       "provenance": "Built from the pinned NG-GL4ES source revision in the SJLibraries pipeline; validated as AArch64 and included in the versioned release package. SJ Launcher consumes the packaged binary without compiling Krypton."
     },
     "mobileglues": {
-      "status": "placeholder",
-      "version": null,
+      "status": "prebuilt",
+      "version": "MobileGlues pinned plugin build",
       "source": "https://github.com/MobileGL-Dev/MobileGlues",
+      "source_revision": "99c5dbf69077621124bcd8ba97204aa295f7c955",
+      "plugin_source": "https://github.com/MobileGL-Dev/MobileGlues-plugin",
+      "plugin_revision": "ed768fb3630ce01b37d0b6f52902a9c05fe64496",
+      "build": "SJLibraries GitHub Actions using the pinned plugin Gradle task :MobileGlues:assembleRelease",
+      "upstream_path": "MobileGlues-release.aar!/jni/arm64-v8a/libmobileglues.so",
       "license": "LGPL-2.1",
       "license_file": "renderers/mobileglues/LICENSE",
-      "libraries": []
+      "source_archive": "MobileGlues-LGPL-source.tar.gz",
+      "libraries": [
+        "libmobileglues.so"
+      ],
+      "abis": [
+        "arm64-v8a"
+      ],
+      "provenance": "Built once from the pinned MobileGlues source and plugin revisions in SJLibraries CI. The exact plugin/submodule source and build scripts are distributed in the accompanying LGPL source archive; ELF architecture is validated before release."
     },
     "angle": {
       "status": "prebuilt",

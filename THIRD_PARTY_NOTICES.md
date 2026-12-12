@@ -8,7 +8,7 @@ SJLibraries redistributes or builds third-party renderer components. These proje
 |---|---|---|---|
 | GL4ES | https://github.com/ptitSeb/gl4es | MIT | [renderers/gl4es/LICENSE](renderers/gl4es/LICENSE) |
 | Krypton Wrapper (NG-GL4ES) | https://github.com/BZLZHH/NG-GL4ES | MIT (upstream LICENSE includes GL4ES copyright notices and BZLZHH) | [renderers/krypton/LICENSE](renderers/krypton/LICENSE) |
-| MobileGlues | https://github.com/MobileGL-Dev/MobileGlues | GNU LGPL 2.1 | [renderers/mobileglues/LICENSE](renderers/mobileglues/LICENSE) |
+| MobileGlues | https://github.com/MobileGL-Dev/MobileGlues | GNU LGPL 2.1 | [renderers/mobileglues/LICENSE](renderers/mobileglues/LICENSE); release asset `MobileGlues-LGPL-source.tar.gz` |
 | Mesa ARM64 bundle | https://github.com/ZalithLauncher/ZalithLauncher2 (pinned source tree) | Mesa MIT notice plus included LGPL-2.1 notice; retain both and the upstream notices | [renderers/mesa/](renderers/mesa/) |
 | Zink / Kopper ARM64 bundle | https://github.com/LXK-98/zalith-voxy and https://github.com/whaltermc/Kopper-Zink | Upstream Kopper-Zink MIT license, Mesa MIT notice, and bundled third-party notices | [renderers/zink/](renderers/zink/) |
 | ANGLE | https://chromium.googlesource.com/angle/angle (binary source: pinned ZalithLauncher 2.9.3 tree) | BSD 3-Clause | [renderers/angle/LICENSE](renderers/angle/LICENSE) |
@@ -17,7 +17,7 @@ SJLibraries redistributes or builds third-party renderer components. These proje
 
 - Keep upstream copyright, license, attribution, and NOTICE files with the corresponding component.
 - Mesa and Zink ARM64 packages retain the source project's license and notice files. Mesa is a multi-component project: keep both the supplied MIT and LGPL-2.1 notices and review the exact binary inventory before adding further components.
-- For LGPL-covered MobileGlues binaries, satisfy the applicable LGPL 2.1 obligations when distributing the binary, including providing the corresponding source and any required relinking materials or a compliant shared-library arrangement.
+- For LGPL-covered MobileGlues binaries, the versioned SJLibraries release includes the pinned MobileGlues/plugin source and build scripts as `MobileGlues-LGPL-source.tar.gz`; preserve this source asset alongside each redistributed binary and review any additional LGPL 2.1 relinking requirements for the final app packaging.
 - Each release must identify exact upstream revisions, build options, included libraries, and checksums. The Zink prebuilt archive is SHA-256 pinned; Mesa files are verified by upstream Git blob IDs.
 - Do not publish a renderer package until its binary contents and license obligations have been reviewed.
 
