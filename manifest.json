@@ -12,43 +12,46 @@
     "gl4es": {
       "status": "placeholder",
       "version": null,
-      "source": null,
-      "license": null,
+      "source": "https://github.com/ptitSeb/gl4es",
+      "license": "MIT",
+      "license_file": "renderers/gl4es/LICENSE",
       "libraries": []
     },
     "krypton": {
       "status": "placeholder",
       "version": null,
-      "source": null,
-      "license": null,
+      "source": "https://github.com/BZLZHH/NG-GL4ES",
+      "license": "MIT",
+      "license_file": "renderers/krypton/LICENSE",
       "libraries": []
     },
     "mobileglues": {
       "status": "placeholder",
       "version": null,
-      "source": null,
-      "license": null,
+      "source": "https://github.com/MobileGL-Dev/MobileGlues",
+      "license": "LGPL-2.1",
+      "license_file": "renderers/mobileglues/LICENSE",
       "libraries": []
     },
     "angle": {
       "status": "placeholder",
       "version": null,
-      "source": null,
-      "license": null,
+      "source": "https://chromium.googlesource.com/angle/angle",
+      "license": "pending exact-build review; not currently packaged",
       "libraries": []
     },
     "mesa": {
       "status": "placeholder",
       "version": null,
-      "source": null,
-      "license": null,
+      "source": "https://gitlab.freedesktop.org/mesa/mesa",
+      "license": "mixed; per-component and per-file SPDX review required",
       "libraries": []
     },
     "zink": {
       "status": "placeholder",
       "version": null,
-      "source": null,
-      "license": null,
+      "source": "https://github.com/whaltermc/Kopper-Zink",
+      "license": "verify exact Mesa component and bundled dependency licenses",
       "libraries": []
     }
   }
