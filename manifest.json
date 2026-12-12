@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "repository": "SJLauncherDev/SJLibraries",
+  "scope": "renderer-only",
+  "abis": [
+    "arm64-v8a",
+    "armeabi-v7a",
+    "x86",
+    "x86_64"
+  ],
+  "renderers": {
+    "gl4es": {
+      "status": "placeholder",
+      "version": null,
+      "source": null,
+      "license": null,
+      "libraries": []
+    },
+    "krypton": {
+      "status": "placeholder",
+      "version": null,
+      "source": null,
+      "license": null,
+      "libraries": []
+    },
+    "mobileglues": {
+      "status": "placeholder",
+      "version": null,
+      "source": null,
+      "license": null,
+      "libraries": []
+    },
+    "angle": {
+      "status": "placeholder",
+      "version": null,
+      "source": null,
+      "license": null,
+      "libraries": []
+    },
+    "mesa": {
+      "status": "placeholder",
+      "version": null,
+      "source": null,
+      "license": null,
+      "libraries": []
+    },
+    "zink": {
+      "status": "placeholder",
+      "version": null,
+      "source": null,
+      "license": null,
+      "libraries": []
+    }
+  }
+}
