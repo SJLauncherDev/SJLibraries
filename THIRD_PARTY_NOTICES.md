@@ -11,7 +11,7 @@ SJLibraries redistributes or builds third-party renderer components. These proje
 | MobileGlues | https://github.com/MobileGL-Dev/MobileGlues | GNU LGPL 2.1 | [renderers/mobileglues/LICENSE](renderers/mobileglues/LICENSE) |
 | Mesa | https://gitlab.freedesktop.org/mesa/mesa | Mixed; component/file-specific licenses | Pending exact binary/component inventory |
 | Zink / Kopper | Mesa components / https://github.com/whaltermc/Kopper-Zink | Must be checked against exact source files and bundled dependencies | Pending exact binary/component inventory |
-| ANGLE | https://chromium.googlesource.com/angle/angle | Not included until redistribution terms for the exact binary build are verified | Not included |
+| ANGLE | https://chromium.googlesource.com/angle/angle (binary source: pinned ZalithLauncher 2.9.3 tree) | BSD 3-Clause | [renderers/angle/LICENSE](renderers/angle/LICENSE) |
 
 ## Redistribution requirements
 

@@ -76,3 +76,32 @@ Do not copy APK-extracted binaries into a distributable SJLibraries release unti
 - SJ Launcher integration: not performed.
 
 Renderer-only scope remains in effect. Java runtimes are excluded from this phase.
+
+
+## Pinned ZalithLauncher 2.9.3 source comparison
+
+The official source repository was checked at commit `a82ffd63b77cac3803132b953c574f49bc32d793` (commit message: `bump version to 2.9.3`). The supplied archive's renderer binaries were compared using Git's blob SHA-1 calculation against the exact files tracked by that commit.
+
+| Component files | arm64-v8a | armeabi-v7a | x86 | x86_64 | Result |
+|---|:---:|:---:|:---:|:---:|---|
+| `libgl4es_114.so` | Match | Match | Match | Match | Exact source-tree byte match |
+| `libEGL_angle.so` + `libGLESv2_angle.so` | Match | Match | Match | Match | Exact source-tree byte match |
+| `libOSMesa_2121.so`, `libOSMesa_2300d.so`, `libOSMesa_8.so` | Match | Match | Not present | Match | Exact match where upstream files exist; held pending component-level license review |
+
+The ANGLE BSD-3-Clause text is present in the upstream source tree at `ZalithLauncher/src/main/res/raw/angle_license.txt`; the GL4ES MIT text is at `gl4es_license.txt`. The SJLibraries workflow is pinned to this exact commit and checks the upstream Git blob SHA before packaging these two cleared components.
+
+### Items not cleared by this comparison
+
+- `libng_gl4es.so` (Krypton Wrapper) and `libmobileglues.so` are not in the launcher's base `jniLibs` tree. ZalithLauncher loads these as renderer plugins; the binaries in the supplied archive have not been matched to the exact official plugin APK/source build.
+- `libEGL_mesa.so` and `libzink_dri.so` are not in the 2.9.3 base `jniLibs` tree. Their bundled dependencies, build provenance and component-level licenses remain unresolved.
+- The three OSMesa binaries match upstream bytes, but the generic project-level Mesa notice is not enough to clear every bundled component and dependency for redistribution. They remain out of the release until that review is complete.
+- No x86 OSMesa binaries are present in the pinned upstream tree or the supplied archive.
+
+## Updated result
+
+- Exact source-tree byte match: GL4ES, ANGLE, and the three available OSMesa variants.
+- Approved for prebuilt packaging in this phase: GL4ES and ANGLE.
+- Source matched but held: OSMesa/Mesa.
+- Pending plugin-binary provenance and required materials: Krypton Wrapper and MobileGlues.
+- Pending dependency and component-license review: Zink/Kopper.
+- No renderer binaries have yet been published in a new SJLibraries release; the next GitHub Actions run must validate and package the pinned GL4ES and ANGLE files.

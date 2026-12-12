@@ -7,6 +7,7 @@ on:
       - "renderers/**/*.so"
       - "renderers/**/LICENSE"
       - "manifest.json"
+      - "docs/renderer-sources.json"
       - "THIRD_PARTY_NOTICES.md"
       - ".github/workflows/build-renderers.yml"
   workflow_dispatch:
@@ -25,12 +26,53 @@ concurrency:
 
 jobs:
   package:
-    name: Validate and package existing .so files (no compilation)
+    name: Fetch, validate and package pinned prebuilt .so files (no compilation)
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - name: Checkout SJLibraries
         uses: actions/checkout@v4
+
+      - name: Fetch pinned upstream renderer binaries
+        shell: bash
+        run: |
+          set -euo pipefail
+          REV="a82ffd63b77cac3803132b953c574f49bc32d793"
+          BASE="https://raw.githubusercontent.com/ZalithLauncher/ZalithLauncher2/${REV}/ZalithLauncher/src/main"
+          fetch_one() {
+            local component="$1" abi="$2" name="$3" expected="$4"
+            local dest="renderers/${component}/${abi}/${name}"
+            mkdir -p "$(dirname "$dest")"
+            curl -fL --retry 3 --retry-delay 2 "${BASE}/jniLibs/${abi}/${name}" -o "$dest"
+            local actual
+            actual="$(git hash-object "$dest")"
+            if [[ "$actual" != "$expected" ]]; then
+              echo "Upstream Git blob mismatch: $dest expected=$expected actual=$actual"
+              exit 1
+            fi
+            echo "Verified pinned source: $dest"
+          }
+
+          # GL4ES — MIT
+          fetch_one gl4es arm64-v8a libgl4es_114.so 53e795282115fec813628d3d19cbe54b2a69cb02
+          fetch_one gl4es armeabi-v7a libgl4es_114.so fc706fa556852e0a6b87e4b8001809e90f176b40
+          fetch_one gl4es x86 libgl4es_114.so 12f910e571346e03ed2ac457a98202b7b9d82318
+          fetch_one gl4es x86_64 libgl4es_114.so b21f9355d121d636495cfe72049d46ebc3ac2227
+
+          # ANGLE — BSD-3-Clause
+          fetch_one angle arm64-v8a libEGL_angle.so 7e85a5dc6c6b6b16e88babc3f3f746317dbd8dcc
+          fetch_one angle arm64-v8a libGLESv2_angle.so 39c8a575ab1541da4f0e39f5f2dc1b0ee64a721f
+          fetch_one angle armeabi-v7a libEGL_angle.so 26bb987836a2bf3c7f5669969b07e515745f2ff2
+          fetch_one angle armeabi-v7a libGLESv2_angle.so 042614a86b8d2423367af4353801e37abd53378a
+          fetch_one angle x86 libEGL_angle.so 2ca45b5095ab03d1d5f048b4558d2b7f534e26d7
+          fetch_one angle x86 libGLESv2_angle.so a4299f42b3437c5056088f7b14e9c36e44b48bd2
+          fetch_one angle x86_64 libEGL_angle.so 278c2de4b2d10bff39dac2f006e08f37dbc591f8
+          fetch_one angle x86_64 libGLESv2_angle.so 32d18ae4437fa528ceb68497a29d5159330e8209
+
+          curl -fL --retry 3 --retry-delay 2 "${BASE}/res/raw/gl4es_license.txt" -o renderers/gl4es/LICENSE
+          test "$(git hash-object renderers/gl4es/LICENSE)" = "57dbca92b4cbc989e95d3a6fcb63ea2e70825381"
+          curl -fL --retry 3 --retry-delay 2 "${BASE}/res/raw/angle_license.txt" -o renderers/angle/LICENSE
+          test "$(git hash-object renderers/angle/LICENSE)" = "39a41ef0cb76a8cdcbc2d64d68132117be47c0b5"
 
       - name: Validate prebuilt ELF files
         shell: bash
@@ -63,7 +105,7 @@ jobs:
           set -euo pipefail
           mkdir -p dist
           cp -a renderers dist/
-          cp manifest.json README.md THIRD_PARTY_NOTICES.md dist/
+          cp manifest.json README.md THIRD_PARTY_NOTICES.md docs/renderer-sources.json dist/
           python3 - <<'PY'
           import hashlib, json
           from pathlib import Path

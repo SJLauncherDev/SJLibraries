@@ -11,9 +11,9 @@ Prebuilt native renderer libraries for SJ Launcher.
 | MobileGlues | — | — | — | — | Pending verified prebuilt binaries and LGPL distribution materials |
 | Mesa / OSMesa | — | — | — | — | Pending component-level license review |
 | Zink / Kopper | — | — | — | — | Pending exact dependency/license review |
-| ANGLE | — | — | — | — | Excluded until exact binary redistribution terms are verified |
+| ANGLE | Yes | Yes | Yes | Yes | Pinned BSD-3-Clause binaries verified against Zalith 2.9.3 |
 
-GL4ES binaries are copied unchanged from the pinned ZalithLauncher 2.9.3 source tree. See [manifest.json](manifest.json) and [docs/renderer-sources.json](docs/renderer-sources.json) for source revision and upstream Git blob IDs. The MIT license is retained at [renderers/gl4es/LICENSE](renderers/gl4es/LICENSE).
+GL4ES and ANGLE binaries are fetched unchanged by GitHub Actions from the pinned ZalithLauncher 2.9.3 source commit. The workflow verifies every upstream Git blob ID and ELF ABI before packaging. See [manifest.json](manifest.json) and [docs/renderer-sources.json](docs/renderer-sources.json) for provenance. Their MIT and BSD-3-Clause notices are retained in the component folders.
 
 ## Layout
 
@@ -35,7 +35,7 @@ Supported Android ABI directory names:
 
 ## Build and packaging policy
 
-- **No native compilation:** the GitHub Actions workflow validates and packages existing `.so` files only.
+- **No native compilation:** GitHub Actions downloads pinned prebuilt `.so` files, verifies upstream Git blob IDs and ELF ABIs, then packages them.
 - A renderer is available only for ABIs that contain verified binaries.
 - SJ Launcher should consume a pinned SJLibraries release, not an unpinned branch head.
 - Each package includes a manifest and SHA-256 checksums.

@@ -24,5 +24,31 @@
     "license": "MIT",
     "local_license": "renderers/gl4es/LICENSE",
     "note": "Binary copied unchanged. ABI path is the upstream JNI ABI directory."
+  },
+  "angle": {
+    "upstream": "https://github.com/ZalithLauncher/ZalithLauncher2",
+    "revision": "a82ffd63b77cac3803132b953c574f49bc32d793",
+    "upstream_version": "2.9.3",
+    "upstream_files": {
+      "arm64-v8a": {
+        "ZalithLauncher/src/main/jniLibs/arm64-v8a/libEGL_angle.so": "7e85a5dc6c6b6b16e88babc3f3f746317dbd8dcc",
+        "ZalithLauncher/src/main/jniLibs/arm64-v8a/libGLESv2_angle.so": "39c8a575ab1541da4f0e39f5f2dc1b0ee64a721f"
+      },
+      "armeabi-v7a": {
+        "ZalithLauncher/src/main/jniLibs/armeabi-v7a/libEGL_angle.so": "26bb987836a2bf3c7f5669969b07e515745f2ff2",
+        "ZalithLauncher/src/main/jniLibs/armeabi-v7a/libGLESv2_angle.so": "042614a86b8d2423367af4353801e37abd53378a"
+      },
+      "x86": {
+        "ZalithLauncher/src/main/jniLibs/x86/libEGL_angle.so": "2ca45b5095ab03d1d5f048b4558d2b7f534e26d7",
+        "ZalithLauncher/src/main/jniLibs/x86/libGLESv2_angle.so": "a4299f42b3437c5056088f7b14e9c36e44b48bd2"
+      },
+      "x86_64": {
+        "ZalithLauncher/src/main/jniLibs/x86_64/libEGL_angle.so": "278c2de4b2d10bff39dac2f006e08f37dbc591f8",
+        "ZalithLauncher/src/main/jniLibs/x86_64/libGLESv2_angle.so": "32d18ae4437fa528ceb68497a29d5159330e8209"
+      }
+    },
+    "license": "BSD-3-Clause",
+    "local_license": "renderers/angle/LICENSE",
+    "note": "The supplied archive files were byte-for-byte matched to the upstream Git blob IDs for every listed ABI."
   }
 }

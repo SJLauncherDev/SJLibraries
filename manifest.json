@@ -45,11 +45,24 @@
       "libraries": []
     },
     "angle": {
-      "status": "placeholder",
-      "version": null,
-      "source": "https://chromium.googlesource.com/angle/angle",
-      "license": "pending exact-build review; not currently packaged",
-      "libraries": []
+      "status": "prebuilt",
+      "version": "ZalithLauncher 2.9.3 bundled ANGLE",
+      "source": "https://github.com/ZalithLauncher/ZalithLauncher2",
+      "source_revision": "a82ffd63b77cac3803132b953c574f49bc32d793",
+      "upstream_path": "ZalithLauncher/src/main/jniLibs/<abi>/{libEGL_angle.so,libGLESv2_angle.so}",
+      "license": "BSD-3-Clause",
+      "license_file": "renderers/angle/LICENSE",
+      "libraries": [
+        "libEGL_angle.so",
+        "libGLESv2_angle.so"
+      ],
+      "abis": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86",
+        "x86_64"
+      ],
+      "provenance": "Fetched unchanged from the pinned ZalithLauncher 2.9.3 source commit; each file is checked against its upstream Git blob SHA before packaging."
     },
     "mesa": {
       "status": "placeholder",
