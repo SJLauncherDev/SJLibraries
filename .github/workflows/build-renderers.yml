@@ -195,16 +195,9 @@ jobs:
           cp README.md "$DIST/README.md"
           (cd "$DIST" && zip -qr "../SJLibraries-arm64-renderers.zip" .)
 
-      - name: Upload renderer package artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: SJLibraries-arm64-renderers
-          path: |
-            SJLibraries-arm64-renderers.zip
-            dist/manifest.json
-            dist/SHA256SUMS
-          if-no-files-found: error
-          retention-days: 30
+      # Actions artifact upload is intentionally omitted because the account's
+      # artifact storage quota is full. The next step uploads these files
+      # directly to the GitHub Release instead.
 
       - name: Publish versioned renderer release
         env:
