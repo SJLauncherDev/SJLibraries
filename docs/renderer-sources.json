@@ -4,10 +4,22 @@
     "revision": "a82ffd63b77cac3803132b953c574f49bc32d793",
     "upstream_version": "2.9.3",
     "upstream_files": {
-      "arm64-v8a": {"path": "ZalithLauncher/src/main/jniLibs/arm64-v8a/libgl4es_114.so", "git_blob_sha": "53e795282115fec813628d3d19cbe54b2a69cb02"},
-      "armeabi-v7a": {"path": "ZalithLauncher/src/main/jniLibs/armeabi-v7a/libgl4es_114.so", "git_blob_sha": "fc706fa556852e0a6b87e4b8001809e90f176b40"},
-      "x86": {"path": "ZalithLauncher/src/main/jniLibs/x86/libgl4es_114.so", "git_blob_sha": "12f910e571346e03ed2ac457a98202b7b9d82318"},
-      "x86_64": {"path": "ZalithLauncher/src/main/jniLibs/x86_64/libgl4es_114.so", "git_blob_sha": "b21f9355d121d636495cfe72049d46ebc3ac2227"}
+      "arm64-v8a": {
+        "path": "ZalithLauncher/src/main/jniLibs/arm64-v8a/libgl4es_114.so",
+        "git_blob_sha": "53e795282115fec813628d3d19cbe54b2a69cb02"
+      },
+      "armeabi-v7a": {
+        "path": "ZalithLauncher/src/main/jniLibs/armeabi-v7a/libgl4es_114.so",
+        "git_blob_sha": "fc706fa556852e0a6b87e4b8001809e90f176b40"
+      },
+      "x86": {
+        "path": "ZalithLauncher/src/main/jniLibs/x86/libgl4es_114.so",
+        "git_blob_sha": "12f910e571346e03ed2ac457a98202b7b9d82318"
+      },
+      "x86_64": {
+        "path": "ZalithLauncher/src/main/jniLibs/x86_64/libgl4es_114.so",
+        "git_blob_sha": "b21f9355d121d636495cfe72049d46ebc3ac2227"
+      }
     },
     "license": "MIT",
     "local_license": "renderers/gl4es/LICENSE",
@@ -48,5 +60,44 @@
     "license": "BSD-3-Clause",
     "local_license": "renderers/angle/LICENSE",
     "note": "The supplied archive files were byte-for-byte matched to the upstream Git blob IDs for every listed ABI."
+  },
+  "mesa": {
+    "upstream": "https://github.com/ZalithLauncher/ZalithLauncher2",
+    "revision": "a2e3ef5bd355d63cd945d4a275a0f94d41152aaa",
+    "abi": "arm64-v8a",
+    "upstream_files": {
+      "libOSMesa_2121.so": "7ae4f894813d672c31f85b18f750ec933e6f3314",
+      "libOSMesa_2300d.so": "02ab3826a07ac7265d27bd0233d9a04211e8db04",
+      "libOSMesa_8.so": "2ea22b96afb333b2ef30848f15424a2600fb018c",
+      "libVkLayer_khronos_timeline_semaphore.so": "f3c0bccce08166c2757146435354f214f69d211e",
+      "libshaderconv.so": "12e2669440ff1191e52df5224fe0ddc6296128d9",
+      "libvirgl_test_server.so": "7fa43b7d9dee9bb2686e7d60ab2833847881ab01",
+      "libvulkan_freedreno.so": "ddae51a2400dd7ae4c0062b4b0e4673eae652c02"
+    },
+    "licenses": {
+      "mesa_license.txt": "f33a68ceb3ea00a533d2331a091ec7f2580bb4df",
+      "lgpl_2_1_license.txt": "f6683e74e0f0130f246dbf7054f4cacc88ca84b0"
+    },
+    "note": "Binaries are copied unchanged and verified against the source Git blob IDs. ARM64 only."
+  },
+  "zink": {
+    "upstream_release": "https://github.com/LXK-98/zalith-voxy/releases/tag/prebuilt-libs",
+    "archive": "kopper-zink-arm64-v8a.tar.gz",
+    "archive_sha256": "039574196b7c2c6ffa2b8accbe540b11358c0f12c84155a30f0c2ebe4402a65f",
+    "source_repository": "https://github.com/whaltermc/Kopper-Zink",
+    "source_revision": "82929b83cc317bcc0f6f6767ac050ea3fd5deada",
+    "files": [
+      "libEGL_mesa.so",
+      "libgallium_dri.so",
+      "libglxshim.so",
+      "libcutils.so",
+      "libhardware.so"
+    ],
+    "licenses": {
+      "LICENSE": "43c1cbf5371583a25da06b7c65ff3824d114d379",
+      "licenses/MIT-Mesa.txt": "5ac72b4bef615d6e37830e93dd8849ba7ac5728a",
+      "kopper-zink-plugin/app/src/main/assets/THIRD-PARTY-NOTICES.txt": "f9ed9978d91c51eef6591d50a9246a1a2f8cece5"
+    },
+    "note": "ARM64-only release asset; tarball SHA-256 is checked before extraction. The source project notes the Mesa-derived binaries are MIT and ships third-party notices; libhardware.so is a stub dependency."
   }
 }

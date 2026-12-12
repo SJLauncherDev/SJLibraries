@@ -74,18 +74,54 @@
       "provenance": "Fetched unchanged from the pinned ZalithLauncher 2.9.3 source commit; each file is checked against its upstream Git blob SHA before packaging."
     },
     "mesa": {
-      "status": "placeholder",
-      "version": null,
-      "source": "https://gitlab.freedesktop.org/mesa/mesa",
-      "license": "mixed; per-component and per-file SPDX review required",
-      "libraries": []
+      "status": "prebuilt",
+      "version": "ZalithLauncher pinned Mesa ARM64 bundle",
+      "source": "https://github.com/ZalithLauncher/ZalithLauncher2",
+      "source_revision": "a2e3ef5bd355d63cd945d4a275a0f94d41152aaa",
+      "upstream_path": "ZalithLauncher/src/main/jniLibs/arm64-v8a/",
+      "license": "Mesa MIT notice plus LGPL-2.1 notice for included dependent components; inspect exact shipped binaries and notices",
+      "license_file": [
+        "renderers/mesa/LICENSE",
+        "renderers/mesa/LGPL-2.1-LICENSE.txt"
+      ],
+      "libraries": [
+        "libOSMesa_2121.so",
+        "libOSMesa_2300d.so",
+        "libOSMesa_8.so",
+        "libVkLayer_khronos_timeline_semaphore.so",
+        "libshaderconv.so",
+        "libvirgl_test_server.so",
+        "libvulkan_freedreno.so"
+      ],
+      "abis": [
+        "arm64-v8a"
+      ],
+      "provenance": "Files fetched unchanged from the pinned ZalithLauncher source tree and checked against upstream Git blob IDs before packaging."
     },
     "zink": {
-      "status": "placeholder",
-      "version": null,
-      "source": "https://github.com/whaltermc/Kopper-Zink",
-      "license": "verify exact Mesa component and bundled dependency licenses",
-      "libraries": []
+      "status": "prebuilt",
+      "version": "Kopper Zink ARM64 prebuilt bundle",
+      "source": "https://github.com/LXK-98/zalith-voxy",
+      "source_revision": "prebuilt-libs release; archive SHA-256 pinned in workflow",
+      "companion_source": "https://github.com/whaltermc/Kopper-Zink",
+      "companion_source_revision": "82929b83cc317bcc0f6f6767ac050ea3fd5deada",
+      "license": "Kopper-Zink project MIT license and Mesa MIT / third-party notices supplied by upstream bundle",
+      "license_file": [
+        "renderers/zink/LICENSE",
+        "renderers/zink/MIT-Mesa-LICENSE.txt",
+        "renderers/zink/THIRD-PARTY-NOTICES.txt"
+      ],
+      "libraries": [
+        "libEGL_mesa.so",
+        "libgallium_dri.so",
+        "libglxshim.so",
+        "libcutils.so",
+        "libhardware.so"
+      ],
+      "abis": [
+        "arm64-v8a"
+      ],
+      "provenance": "The upstream tarball is verified against its published SHA-256 before extraction; each contained ELF is checked as AArch64. Upstream project LICENSE and THIRD-PARTY-NOTICES are retained."
     }
   }
 }

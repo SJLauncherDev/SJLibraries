@@ -108,6 +108,67 @@ jobs:
           readelf -h "$DEST" | grep -F "AArch64" >/dev/null
           echo "Built and validated Krypton Wrapper for arm64-v8a"
 
+      - name: Fetch pinned Mesa and Zink ARM64 libraries
+        shell: bash
+        run: |
+          set -euo pipefail
+          ZL_REV="a2e3ef5bd355d63cd945d4a275a0f94d41152aaa"
+          ZL_BASE="https://raw.githubusercontent.com/ZalithLauncher/ZalithLauncher2/${ZL_REV}/ZalithLauncher/src/main"
+          fetch_mesa() {
+            local name="$1" expected="$2"
+            local dest="renderers/mesa/arm64-v8a/${name}"
+            mkdir -p "$(dirname "$dest")"
+            curl -fL --retry 3 --retry-delay 2 "${ZL_BASE}/jniLibs/arm64-v8a/${name}" -o "$dest"
+            local actual
+            actual="$(git hash-object "$dest")"
+            test "$actual" = "$expected" || {
+              echo "Mesa upstream blob mismatch for $name: expected=$expected actual=$actual"
+              exit 1
+            }
+            echo "Verified Mesa binary: $dest"
+          }
+
+          # Mesa / OSMesa / VirGL / Freedreno binaries from pinned ZalithLauncher tree.
+          fetch_mesa libOSMesa_2121.so 7ae4f894813d672c31f85b18f750ec933e6f3314
+          fetch_mesa libOSMesa_2300d.so 02ab3826a07ac7265d27bd0233d9a04211e8db04
+          fetch_mesa libOSMesa_8.so 2ea22b96afb333b2ef30848f15424a2600fb018c
+          fetch_mesa libVkLayer_khronos_timeline_semaphore.so f3c0bccce08166c2757146435354f214f69d211e
+          fetch_mesa libshaderconv.so 12e2669440ff1191e52df5224fe0ddc6296128d9
+          fetch_mesa libvirgl_test_server.so 7fa43b7d9dee9bb2686e7d60ab2833847881ab01
+          fetch_mesa libvulkan_freedreno.so ddae51a2400dd7ae4c0062b4b0e4673eae652c02
+
+          mkdir -p renderers/mesa
+          curl -fL "${ZL_BASE}/res/raw/mesa_license.txt" -o renderers/mesa/LICENSE
+          test "$(git hash-object renderers/mesa/LICENSE)" = "f33a68ceb3ea00a533d2331a091ec7f2580bb4df"
+          curl -fL "${ZL_BASE}/res/raw/lgpl_2_1_license.txt" -o renderers/mesa/LGPL-2.1-LICENSE.txt
+          test "$(git hash-object renderers/mesa/LGPL-2.1-LICENSE.txt)" = "f6683e74e0f0130f246dbf7054f4cacc88ca84b0"
+
+          # Kopper Zink ARM64 binary bundle; upstream release asset is pinned by SHA-256.
+          KOPPER_REV="82929b83cc317bcc0f6f6767ac050ea3fd5deada"
+          KOPPER_BASE="https://raw.githubusercontent.com/whaltermc/Kopper-Zink/${KOPPER_REV}"
+          ARCHIVE="$RUNNER_TEMP/kopper-zink-arm64-v8a.tar.gz"
+          curl -fL --retry 3 --retry-delay 2 \
+            "https://github.com/LXK-98/zalith-voxy/releases/download/prebuilt-libs/kopper-zink-arm64-v8a.tar.gz" \
+            -o "$ARCHIVE"
+          echo "039574196b7c2c6ffa2b8accbe540b11358c0f12c84155a30f0c2ebe4402a65f  $ARCHIVE" | sha256sum -c -
+
+          EXTRACT="$RUNNER_TEMP/kopper-zink-extract"
+          mkdir -p "$EXTRACT" renderers/zink/arm64-v8a renderers/zink
+          tar -xzf "$ARCHIVE" -C "$EXTRACT"
+          for LIB in libEGL_mesa.so libgallium_dri.so libglxshim.so libcutils.so libhardware.so; do
+            test -s "$EXTRACT/$LIB"
+            install -m 0644 "$EXTRACT/$LIB" "renderers/zink/arm64-v8a/$LIB"
+          done
+
+          curl -fL "${KOPPER_BASE}/LICENSE" -o renderers/zink/LICENSE
+          test "$(git hash-object renderers/zink/LICENSE)" = "43c1cbf5371583a25da06b7c65ff3824d114d379"
+          curl -fL "${KOPPER_BASE}/licenses/MIT-Mesa.txt" -o renderers/zink/MIT-Mesa-LICENSE.txt
+          test "$(git hash-object renderers/zink/MIT-Mesa-LICENSE.txt)" = "5ac72b4bef615d6e37830e93dd8849ba7ac5728a"
+          curl -fL "${KOPPER_BASE}/kopper-zink-plugin/app/src/main/assets/THIRD-PARTY-NOTICES.txt" \
+            -o renderers/zink/THIRD-PARTY-NOTICES.txt
+          test "$(git hash-object renderers/zink/THIRD-PARTY-NOTICES.txt)" = "f9ed9978d91c51eef6591d50a9246a1a2f8cece5"
+          echo "Pinned Mesa and Zink ARM64 binaries and notices are ready."
+
       - name: Validate prebuilt ELF files
         shell: bash
         run: |
