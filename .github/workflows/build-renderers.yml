@@ -26,12 +26,26 @@ concurrency:
 
 jobs:
   package:
-    name: Fetch, validate and package pinned prebuilt .so files (no compilation)
+    name: Build pinned Krypton and package verified renderers
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
     steps:
       - name: Checkout SJLibraries
         uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK and NDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platforms;android-35 ndk;27.0.12077973 cmake;3.22.1'
+
+      - name: Accept Android SDK licenses
+        run: yes | sdkmanager --licenses
 
       - name: Fetch pinned upstream renderer binaries
         shell: bash
@@ -73,6 +87,25 @@ jobs:
           test "$(git hash-object renderers/gl4es/LICENSE)" = "57dbca92b4cbc989e95d3a6fcb63ea2e70825381"
           curl -fL --retry 3 --retry-delay 2 "${BASE}/res/raw/angle_license.txt" -o renderers/angle/LICENSE
           test "$(git hash-object renderers/angle/LICENSE)" = "39a41ef0cb76a8cdcbc2d64d68132117be47c0b5"
+
+      - name: Build pinned Krypton Wrapper once for SJLibraries
+        shell: bash
+        run: |
+          set -euo pipefail
+          SRC="$RUNNER_TEMP/ng-gl4es"
+          git clone https://github.com/FCL-Team/NG-GL4ES.git "$SRC"
+          git -C "$SRC" checkout 472f55e549e2bc76c87454905db52661c3cf57a9
+          git -C "$SRC" submodule update --init --recursive
+          (cd "$SRC" && ./gradlew --no-daemon --stacktrace assembleRelease)
+
+          AAR="$SRC/build/outputs/aar/NG-GL4ES-release.aar"
+          test -s "$AAR"
+          DEST="renderers/krypton/arm64-v8a/libng_gl4es.so"
+          mkdir -p "$(dirname "$DEST")"
+          unzip -p "$AAR" "jni/arm64-v8a/libng_gl4es.so" > "$DEST"
+          test -s "$DEST"
+          readelf -h "$DEST" | grep -F "AArch64" >/dev/null
+          echo "Built and validated Krypton Wrapper for arm64-v8a"
 
       - name: Validate prebuilt ELF files
         shell: bash
@@ -120,8 +153,9 @@ jobs:
                   "sha256": hashlib.sha256(data).hexdigest()
               })
           manifest["release"] = {
-              "type": "prebuilt-only",
-              "compilation_performed": False,
+              "type": "prebuilt-renderer-package",
+              "krypton_compiled_in_library_pipeline": True,
+              "sjlauncher_consumes_prebuilt_only": True,
               "libraries": files
           }
           (root / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
@@ -142,4 +176,4 @@ jobs:
             --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
             --title "SJ Prebuilt Renderer Libraries $RELEASE_TAG" \
-            --notes "Prebuilt renderer .so files only. No native compilation is performed. Check manifest.json and SHA256SUMS for ABI, source and checksum details."
+            --notes "Krypton is built once from its pinned source in the SJLibraries pipeline. SJ Launcher consumes this release as prebuilt binaries. Check manifest.json and SHA256SUMS."

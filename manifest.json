@@ -26,15 +26,24 @@
         "x86",
         "x86_64"
       ],
-      "provenance": "Copied unchanged from the pinned upstream ZalithLauncher 2.9.3 source tree; upstream Git blob SHAs recorded in docs/renderer-sources.json."
+      "provenance": "Copied unchanged from pinned ZalithLauncher 2.9.3 source; upstream Git blob SHAs recorded in docs/renderer-sources.json."
     },
     "krypton": {
-      "status": "placeholder",
-      "version": null,
-      "source": "https://github.com/BZLZHH/NG-GL4ES",
+      "status": "prebuilt",
+      "version": "NG-GL4ES pinned build",
+      "source": "https://github.com/FCL-Team/NG-GL4ES",
+      "source_revision": "472f55e549e2bc76c87454905db52661c3cf57a9",
+      "build": "GitHub Actions in SJLibraries using Java 17, Android NDK 27.0.12077973 and the upstream Gradle assembleRelease task",
+      "upstream_path": "NG-GL4ES-release.aar!/jni/arm64-v8a/libng_gl4es.so",
       "license": "MIT",
       "license_file": "renderers/krypton/LICENSE",
-      "libraries": []
+      "libraries": [
+        "libng_gl4es.so"
+      ],
+      "abis": [
+        "arm64-v8a"
+      ],
+      "provenance": "Built from the pinned NG-GL4ES source revision in the SJLibraries pipeline; validated as AArch64 and included in the versioned release package. SJ Launcher consumes the packaged binary without compiling Krypton."
     },
     "mobileglues": {
       "status": "placeholder",
