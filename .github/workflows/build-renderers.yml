@@ -377,6 +377,7 @@ jobs:
           (cd dist && zip -qr "../SJLibraries-prebuilt-renderers.zip" .)
 
       - name: Publish versioned prebuilt renderer release
+        if: github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.release_tag || format('renderer-{0}', github.sha) }}
@@ -466,7 +467,7 @@ jobs:
             --notes "Krypton and MobileGlues are built once from pinned sources in the SJLibraries pipeline. The MobileGlues LGPL source/build archive is included. SJ Launcher consumes this release as prebuilt binaries. Check manifest.json and SHA256SUMS."
  >/dev/null
             (cd "$DIR" && zip -q -9 "../../SJLibraries-runtime-jre-${VERSION}.zip" universal.tar.xz bin-arm64.tar.xz SHA256SUMS)
-            test -s "SJLibraries-runtime-jre-${VERSION}.zip"
+            test -s "dist/SJLibraries-runtime-jre-${VERSION}.zip"
           done
 
           python3 - <<'PY'
@@ -492,7 +493,7 @@ jobs:
               "runtime_build_source": "https://github.com/ZalithLauncher/Android-OpenJDK-Build",
               "architecture": "arm64-v8a",
               "versions": versions,
-          }, indent=2) + "\\n")
+          }, indent=2) + "\n")
           PY
           cp docs/OPENJDK-RUNTIME-NOTICES.md dist/OPENJDK-RUNTIME-NOTICES.md
           echo "All four ARM64 runtime archives are verified and packaged."
