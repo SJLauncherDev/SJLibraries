@@ -2,7 +2,7 @@ name: Package Prebuilt Java Runtimes
 
 on:
   push:
-    branches: [main]
+    branches: [main, feature/java-runtimes]
     paths:
       - "docs/OPENJDK-RUNTIME-NOTICES.md"
       - "docs/runtime-sources.json"
@@ -107,7 +107,7 @@ jobs:
           done
 
       - name: Publish versioned Java runtime release
-        if: github.event_name != 'pull_request'
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
           RUNTIME_TAG: runtime-7d7578c5542f65751af4f50963fd74aaa6c5bf1c
