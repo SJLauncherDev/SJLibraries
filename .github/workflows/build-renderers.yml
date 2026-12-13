@@ -9,15 +9,17 @@ on:
       - "manifest.json"
       - "docs/renderer-sources.json"
       - "THIRD_PARTY_NOTICES.md"
+      - "docs/**"
       - ".github/workflows/build-renderers.yml"
   pull_request:
     branches: [main]
     paths:
-      - ".github/workflows/build-renderers.yml"
-      - "README.md"
+      - "renderers/**/*.so"
+      - "renderers/**/LICENSE"
       - "manifest.json"
-      - "THIRD_PARTY_NOTICES.md"
       - "docs/**"
+      - "THIRD_PARTY_NOTICES.md"
+      - ".github/workflows/build-renderers.yml"
   workflow_dispatch:
     inputs:
       release_tag:
@@ -210,40 +212,33 @@ jobs:
         run: |
           set -euo pipefail
           RUNTIME_REV="7d7578c5542f65751af4f50963fd74aaa6c5bf1c"
-          RUNTIME_BASE="https://raw.githubusercontent.com/ZalithLauncher/ZalithLauncher2/${RUNTIME_REV}/ZalithLauncher/src/main/assets/runtimes"
+          RUNTIME_BASE="https://raw.githubusercontent.com/ZalithLauncher/ZalithLauncher2/$RUNTIME_REV/ZalithLauncher/src/main/assets/runtimes"
           mkdir -p dist/runtime-zips
           fetch_runtime_file() {
             local version="$1" filename="$2" expected_blob="$3"
-            local destination="dist/runtime-zips/jre-${version}/${filename}"
+            local destination="dist/runtime-zips/jre-$version/$filename"
             mkdir -p "$(dirname "$destination")"
-            curl -fL --retry 3 --retry-delay 2 \
-              "${RUNTIME_BASE}/jre-${version}/${filename}" -o "$destination"
+            curl -fL --retry 3 --retry-delay 2 "$RUNTIME_BASE/jre-$version/$filename" -o "$destination"
             local actual_blob
             actual_blob="$(git hash-object "$destination")"
             test "$actual_blob" = "$expected_blob" || {
               echo "Pinned runtime blob mismatch: $destination expected=$expected_blob actual=$actual_blob"
               exit 1
             }
-            echo "Verified pinned runtime source: $destination"
           }
 
-          # Java 8 — universal files + ARM64 native files.
           fetch_runtime_file 8 universal.tar.xz 35fb75cd108cbb2bcfa964f5132e79ed0cf0951f
           fetch_runtime_file 8 bin-arm64.tar.xz b64afa3f44e8df6db8b325da167f123024051791
-          # Java 17.
           fetch_runtime_file 17 universal.tar.xz 1ca6463d54e98ca4b17dc532cec70b3bad60037f
           fetch_runtime_file 17 bin-arm64.tar.xz bb3faa1459e44f0a235caef9f86bedcc4bd49171
-          # Java 21.
           fetch_runtime_file 21 universal.tar.xz 6f59c2fe8018aa95068a3ce1240fdd94156ca478
           fetch_runtime_file 21 bin-arm64.tar.xz 3b0684104efdee2c6d14b51f13e9f4b398255b9c
-          # Java 25.
           fetch_runtime_file 25 universal.tar.xz 1bec1db7caccc222023e2d54f1fbba2b0cbcbd95
           fetch_runtime_file 25 bin-arm64.tar.xz 19ce8dc052c3980e71fd153027d06eec6b6f80cd
 
           for VERSION in 8 17 21 25; do
-            DIR="dist/runtime-zips/jre-${VERSION}"
-            (cd "$DIR" && xz -t universal.tar.xz bin-arm64.tar.xz && \
-              sha256sum universal.tar.xz bin-arm64.tar.xz > SHA256SUMS)
+            DIR="dist/runtime-zips/jre-$VERSION"
+            (cd "$DIR" && xz -t universal.tar.xz bin-arm64.tar.xz && sha256sum universal.tar.xz bin-arm64.tar.xz > SHA256SUMS)
             ENTRIES="$( { tar -tJf "$DIR/universal.tar.xz"; tar -tJf "$DIR/bin-arm64.tar.xz"; } )"
             printf '%s\n' "$ENTRIES" | grep -E '(^|/)bin/java        shell: bash
         run: |
@@ -377,7 +372,6 @@ jobs:
           (cd dist && zip -qr "../SJLibraries-prebuilt-renderers.zip" .)
 
       - name: Publish versioned prebuilt renderer release
-        if: github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.release_tag || format('renderer-{0}', github.sha) }}
@@ -466,8 +460,8 @@ jobs:
             --title "SJ Prebuilt Renderer Libraries $RELEASE_TAG" \
             --notes "Krypton and MobileGlues are built once from pinned sources in the SJLibraries pipeline. The MobileGlues LGPL source/build archive is included. SJ Launcher consumes this release as prebuilt binaries. Check manifest.json and SHA256SUMS."
  >/dev/null
-            (cd "$DIR" && zip -q -9 "../../SJLibraries-runtime-jre-${VERSION}.zip" universal.tar.xz bin-arm64.tar.xz SHA256SUMS)
-            test -s "dist/SJLibraries-runtime-jre-${VERSION}.zip"
+            (cd "$DIR" && zip -q -9 "../../SJLibraries-runtime-jre-$VERSION.zip" universal.tar.xz bin-arm64.tar.xz SHA256SUMS)
+            test -s "dist/SJLibraries-runtime-jre-$VERSION.zip"
           done
 
           python3 - <<'PY'
@@ -487,7 +481,7 @@ jobs:
           (root / "runtime-manifest.json").write_text(json.dumps({
               "schema_version": 1,
               "repository": "SJLauncherDev/SJLibraries",
-              "source_repository": "Star1xr/ZalithLauncher2Plus",
+              "source_repository": "ZalithLauncher/ZalithLauncher2",
               "source_revision": revision,
               "source_path": "ZalithLauncher/src/main/assets/runtimes",
               "runtime_build_source": "https://github.com/ZalithLauncher/Android-OpenJDK-Build",
@@ -571,11 +565,10 @@ jobs:
             --target "$GITHUB_SHA" \
             --title "SJ Prebuilt Renderer Libraries $RELEASE_TAG" \
             --notes "Krypton and MobileGlues are built once from pinned sources in the SJLibraries pipeline. The MobileGlues LGPL source/build archive is included. SJ Launcher consumes this release as prebuilt binaries. Check manifest.json and SHA256SUMS."
-
       - name: Publish versioned prebuilt Java runtime release
         if: github.event_name != 'pull_request'
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: \${{ github.token }}
         run: |
           set -euo pipefail
           TAG="runtime-7d7578c5542f65751af4f50963fd74aaa6c5bf1c"
@@ -588,11 +581,12 @@ jobs:
             dist/OPENJDK-RUNTIME-NOTICES.md
           )
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release upload "$TAG" "${ASSETS[@]}" --clobber --repo "$GITHUB_REPOSITORY"
+            gh release upload "$TAG" "\${ASSETS[@]}" --clobber --repo "$GITHUB_REPOSITORY"
           else
-            gh release create "$TAG" "${ASSETS[@]}" \
+            gh release create "$TAG" "\${ASSETS[@]}" \
               --repo "$GITHUB_REPOSITORY" \
               --target "$GITHUB_SHA" \
               --title "SJ Prebuilt Java Runtimes $TAG" \
               --notes "Pinned Android OpenJDK runtime archives for Java 8, 17, 21 and 25 (ARM64). SHA-256 checksums and source provenance are included. No JDK compilation occurs in this packaging workflow."
           fi
+
