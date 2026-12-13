@@ -22,9 +22,3 @@ SJLibraries redistributes or builds third-party renderer components. These proje
 - Do not publish a renderer package until its binary contents and license obligations have been reviewed.
 
 This file is an attribution index, not legal advice and not a replacement for the full upstream license texts.
-
-## Android OpenJDK runtimes
-
-Java 8, 17, 21 and 25 ARM64 runtime archives are extracted from the official Zalith Launcher 2 Universal APK release 2.9.3. The source APK, its SHA-256, and exact runtime entry paths are recorded in the SJLibraries runtime Release manifest.
-
-Preserve the `legal/` notices and all license/copyright notices contained in the original runtime archives. OpenJDK core components generally use GPL-2.0 with the Classpath Exception, while bundled components may use other licenses. The runtime notices inside each archive govern the corresponding components; this repository does not relicense them.
