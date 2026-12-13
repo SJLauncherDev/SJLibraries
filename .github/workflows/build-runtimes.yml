@@ -1,0 +1,137 @@
+name: Package Prebuilt Java Runtimes
+
+on:
+  push:
+    branches: [main, feature/java-runtimes]
+    paths:
+      - "docs/OPENJDK-RUNTIME-NOTICES.md"
+      - "docs/runtime-sources.json"
+      - ".github/workflows/build-runtimes.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "docs/OPENJDK-RUNTIME-NOTICES.md"
+      - "docs/runtime-sources.json"
+      - ".github/workflows/build-runtimes.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sj-prebuilt-runtimes-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  package:
+    name: Verify and package Java 8/17/21/25 ARM64 runtimes
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout SJLibraries
+        uses: actions/checkout@v4
+
+      - name: Fetch pinned Android OpenJDK runtime archives
+        shell: bash
+        run: |
+          set -euo pipefail
+          RUNTIME_REV="7d7578c5542f65751af4f50963fd74aaa6c5bf1c"
+          RUNTIME_BASE="https://raw.githubusercontent.com/ZalithLauncher/ZalithLauncher2/$RUNTIME_REV/ZalithLauncher/src/main/assets/runtimes"
+          mkdir -p dist/runtime-zips
+
+          fetch_runtime_file() {
+            local version="$1" filename="$2" expected_blob="$3"
+            local destination="dist/runtime-zips/jre-$version/$filename"
+            mkdir -p "$(dirname "$destination")"
+            curl -fL --retry 3 --retry-delay 2 "$RUNTIME_BASE/jre-$version/$filename" -o "$destination"
+            local actual_blob
+            actual_blob="$(git hash-object "$destination")"
+            test "$actual_blob" = "$expected_blob" || {
+              echo "Pinned runtime blob mismatch: $destination expected=$expected_blob actual=$actual_blob"
+              exit 1
+            }
+          }
+
+          fetch_runtime_file 8 universal.tar.xz 35fb75cd108cbb2bcfa964f5132e79ed0cf0951f
+          fetch_runtime_file 8 bin-arm64.tar.xz b64afa3f44e8df6db8b325da167f123024051791
+          fetch_runtime_file 17 universal.tar.xz 1ca6463d54e98ca4b17dc532cec70b3bad60037f
+          fetch_runtime_file 17 bin-arm64.tar.xz bb3faa1459e44f0a235caef9f86bedcc4bd49171
+          fetch_runtime_file 21 universal.tar.xz 6f59c2fe8018aa95068a3ce1240fdd94156ca478
+          fetch_runtime_file 21 bin-arm64.tar.xz 3b0684104efdee2c6d14b51f13e9f4b398255b9c
+          fetch_runtime_file 25 universal.tar.xz 1bec1db7caccc222023e2d54f1fbba2b0cbcbd95
+          fetch_runtime_file 25 bin-arm64.tar.xz 19ce8dc052c3980e71fd153027d06eec6b6f80cd
+
+          for VERSION in 8 17 21 25; do
+            DIR="dist/runtime-zips/jre-$VERSION"
+            (cd "$DIR" && xz -t universal.tar.xz bin-arm64.tar.xz && sha256sum universal.tar.xz bin-arm64.tar.xz > SHA256SUMS)
+            ENTRIES="$( { tar -tJf "$DIR/universal.tar.xz"; tar -tJf "$DIR/bin-arm64.tar.xz"; } )"
+            printf '%s\n' "$ENTRIES" | grep -E '(^|/)bin/java$' >/dev/null
+            printf '%s\n' "$ENTRIES" | grep -E '(^|/)libjvm.so$' >/dev/null
+            printf '%s\n' "$ENTRIES" | grep -E '(^|/)libjava.so$' >/dev/null
+            (cd "$DIR" && zip -q -9 "../../SJLibraries-runtime-jre-$VERSION.zip" universal.tar.xz bin-arm64.tar.xz SHA256SUMS)
+            test -s "dist/SJLibraries-runtime-jre-$VERSION.zip"
+          done
+
+      - name: Generate runtime manifest and notices
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib, json
+          from pathlib import Path
+          root = Path("dist")
+          revision = "7d7578c5542f65751af4f50963fd74aaa6c5bf1c"
+          versions = {}
+          for version in ("8", "17", "21", "25"):
+              archive = root / f"SJLibraries-runtime-jre-{version}.zip"
+              versions[version] = {
+                  "asset": archive.name,
+                  "sha256": hashlib.sha256(archive.read_bytes()).hexdigest(),
+                  "abi": "arm64-v8a",
+                  "files": ["universal.tar.xz", "bin-arm64.tar.xz"],
+              }
+          (root / "runtime-manifest.json").write_text(json.dumps({
+              "schema_version": 1,
+              "repository": "SJLauncherDev/SJLibraries",
+              "source_repository": "ZalithLauncher/ZalithLauncher2",
+              "source_revision": revision,
+              "source_path": "ZalithLauncher/src/main/assets/runtimes",
+              "runtime_build_source": "https://github.com/ZalithLauncher/Android-OpenJDK-Build",
+              "architecture": "arm64-v8a",
+              "versions": versions,
+          }, indent=2) + "\n")
+          PY
+          cp docs/OPENJDK-RUNTIME-NOTICES.md dist/OPENJDK-RUNTIME-NOTICES.md
+          for VERSION in 8 17 21 25; do
+            (cd "dist/runtime-zips/jre-$VERSION" && sha256sum -c SHA256SUMS)
+          done
+
+      - name: Publish versioned Java runtime release
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUNTIME_TAG: runtime-7d7578c5542f65751af4f50963fd74aaa6c5bf1c
+        run: |
+          set -euo pipefail
+          if gh release view "$RUNTIME_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$RUNTIME_TAG" \
+              dist/SJLibraries-runtime-jre-8.zip \
+              dist/SJLibraries-runtime-jre-17.zip \
+              dist/SJLibraries-runtime-jre-21.zip \
+              dist/SJLibraries-runtime-jre-25.zip \
+              dist/runtime-manifest.json \
+              dist/OPENJDK-RUNTIME-NOTICES.md \
+              --clobber --repo "$GITHUB_REPOSITORY"
+          else
+            gh release create "$RUNTIME_TAG" \
+              dist/SJLibraries-runtime-jre-8.zip \
+              dist/SJLibraries-runtime-jre-17.zip \
+              dist/SJLibraries-runtime-jre-21.zip \
+              dist/SJLibraries-runtime-jre-25.zip \
+              dist/runtime-manifest.json \
+              dist/OPENJDK-RUNTIME-NOTICES.md \
+              --repo "$GITHUB_REPOSITORY" \
+              --target "$GITHUB_SHA" \
+              --title "SJ Prebuilt Java Runtimes $RUNTIME_TAG" \
+              --notes "Pinned Android OpenJDK runtime archives for Java 8, 17, 21 and 25 (ARM64). SHA-256 checksums and source provenance are included. No JDK compilation occurs in this packaging workflow."
+          fi

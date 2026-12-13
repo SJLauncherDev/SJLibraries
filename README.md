@@ -1,6 +1,6 @@
 # SJLibraries
 
-Prebuilt native renderer libraries for SJ Launcher.
+Prebuilt native renderer libraries and Android-compatible Java runtimes for SJ Launcher.
 
 ## Current verified binaries
 
@@ -39,8 +39,13 @@ Supported Android ABI directory names:
 - SJ Launcher consumes a pinned SJLibraries release; it does not rebuild the renderer libraries.
 - Every packaged ELF is checked against its ABI directory and each release includes a manifest and SHA-256 checksums.
 - A renderer is available only for ABIs that contain verified binaries. Mesa and Zink are currently packaged for arm64-v8a only.
-- Java runtimes and Minecraft launch-support libraries are outside this renderer-only repository phase.
+- - Java 8, 17, 21 and 25 ARM64 runtime archives are mirrored unchanged from the pinned ZalithLauncher source revision and packaged as versioned Release assets. SJ Launcher downloads no runtime during APK build; the four runtime ZIPs are bundled into the ARM64 APK and installed on first use.
+- Runtime ZIPs contain the upstream universal archive and ARM64-specific archive, with SHA-256 checksums and source provenance. Runtime binaries are not compiled by SJLibraries CI.
 
 ## Third-party licenses
 
 See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Each third-party component retains its own license; there is no blanket repository license for bundled binaries.
+
+## Java runtime sources and notices
+
+See [docs/runtime-sources.json](docs/runtime-sources.json) and [docs/OPENJDK-RUNTIME-NOTICES.md](docs/OPENJDK-RUNTIME-NOTICES.md). Preserve the upstream `legal/` notices inside each runtime archive. Runtime packages currently target `arm64-v8a`, matching the SJ Launcher ARM64 APK.

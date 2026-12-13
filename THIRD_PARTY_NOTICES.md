@@ -22,3 +22,9 @@ SJLibraries redistributes or builds third-party renderer components. These proje
 - Do not publish a renderer package until its binary contents and license obligations have been reviewed.
 
 This file is an attribution index, not legal advice and not a replacement for the full upstream license texts.
+
+## Android OpenJDK runtimes
+
+Java 8, 17, 21 and 25 ARM64 runtime archives are redistributed unchanged from the pinned ZalithLauncher source tree. Their source revision, build references, and redistribution notes are documented in [docs/OPENJDK-RUNTIME-NOTICES.md](docs/OPENJDK-RUNTIME-NOTICES.md) and [docs/runtime-sources.json](docs/runtime-sources.json).
+
+Preserve the `legal/` directory and all license/copyright notices contained in the original runtime archives. OpenJDK core components generally use GPL-2.0 with the Classpath Exception, while bundled components may use other licenses. The runtime notices inside each archive govern the corresponding components; this repository does not relicense them.
