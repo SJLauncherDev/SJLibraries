@@ -1,13 +1,13 @@
 name: Package Prebuilt Java Runtimes
 
 on:
-  push:
-    branches: [main, feature/java-runtimes]
+  pull_request:
+    branches: [main]
     paths:
       - "docs/OPENJDK-RUNTIME-NOTICES.md"
       - "docs/runtime-sources.json"
       - ".github/workflows/build-runtimes.yml"
-  pull_request:
+  push:
     branches: [main]
     paths:
       - "docs/OPENJDK-RUNTIME-NOTICES.md"
@@ -24,93 +24,162 @@ concurrency:
 
 jobs:
   package:
-    name: Verify and package Java 8/17/21/25 ARM64 runtimes
+    name: Extract Java 8/17/21/25 from Zalith Universal APK
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 60
     steps:
       - name: Checkout SJLibraries
         uses: actions/checkout@v4
 
-      - name: Fetch pinned Android OpenJDK runtime archives
+      - name: Download Zalith Launcher 2 Universal APK
         shell: bash
         run: |
           set -euo pipefail
-          RUNTIME_REV="7d7578c5542f65751af4f50963fd74aaa6c5bf1c"
-          RUNTIME_BASE="https://raw.githubusercontent.com/ZalithLauncher/ZalithLauncher2/$RUNTIME_REV/ZalithLauncher/src/main/assets/runtimes"
-          mkdir -p dist/runtime-zips
+          ZALITH_VERSION="2.9.3"
+          APK="ZalithLauncher-${ZALITH_VERSION}.apk"
+          URL="https://github.com/ZalithLauncher/ZalithLauncher2/releases/download/${ZALITH_VERSION}/${APK}"
+          mkdir -p dist/source-apk
+          curl -fL --retry 4 --retry-delay 3 "$URL" -o "dist/source-apk/$APK"
+          echo "ZALITH_VERSION=$ZALITH_VERSION" >> "$GITHUB_ENV"
+          echo "ZALITH_APK=$APK" >> "$GITHUB_ENV"
+          sha256sum "dist/source-apk/$APK" | tee dist/source-apk/SHA256SUMS
+          ls -lh "dist/source-apk/$APK"
 
-          fetch_runtime_file() {
-            local version="$1" filename="$2" expected_blob="$3"
-            local destination="dist/runtime-zips/jre-$version/$filename"
-            mkdir -p "$(dirname "$destination")"
-            curl -fL --retry 3 --retry-delay 2 "$RUNTIME_BASE/jre-$version/$filename" -o "$destination"
-            local actual_blob
-            actual_blob="$(git hash-object "$destination")"
-            test "$actual_blob" = "$expected_blob" || {
-              echo "Pinned runtime blob mismatch: $destination expected=$expected_blob actual=$actual_blob"
-              exit 1
-            }
-          }
-
-          fetch_runtime_file 8 universal.tar.xz 35fb75cd108cbb2bcfa964f5132e79ed0cf0951f
-          fetch_runtime_file 8 bin-arm64.tar.xz b64afa3f44e8df6db8b325da167f123024051791
-          fetch_runtime_file 17 universal.tar.xz 1ca6463d54e98ca4b17dc532cec70b3bad60037f
-          fetch_runtime_file 17 bin-arm64.tar.xz bb3faa1459e44f0a235caef9f86bedcc4bd49171
-          fetch_runtime_file 21 universal.tar.xz 6f59c2fe8018aa95068a3ce1240fdd94156ca478
-          fetch_runtime_file 21 bin-arm64.tar.xz 3b0684104efdee2c6d14b51f13e9f4b398255b9c
-          fetch_runtime_file 25 universal.tar.xz 1bec1db7caccc222023e2d54f1fbba2b0cbcbd95
-          fetch_runtime_file 25 bin-arm64.tar.xz 19ce8dc052c3980e71fd153027d06eec6b6f80cd
-
-          for VERSION in 8 17 21 25; do
-            DIR="dist/runtime-zips/jre-$VERSION"
-            (cd "$DIR" && xz -t universal.tar.xz bin-arm64.tar.xz && sha256sum universal.tar.xz bin-arm64.tar.xz > SHA256SUMS)
-            ENTRIES="$( { tar -tJf "$DIR/universal.tar.xz"; tar -tJf "$DIR/bin-arm64.tar.xz"; } )"
-            printf '%s\n' "$ENTRIES" | grep -E '(^|/)bin/java$' >/dev/null
-            printf '%s\n' "$ENTRIES" | grep -E '(^|/)libjvm.so$' >/dev/null
-            printf '%s\n' "$ENTRIES" | grep -E '(^|/)libjava.so$' >/dev/null
-            (cd "$DIR" && zip -q -9 "../../SJLibraries-runtime-jre-$VERSION.zip" universal.tar.xz bin-arm64.tar.xz SHA256SUMS)
-            test -s "dist/SJLibraries-runtime-jre-$VERSION.zip"
-          done
-
-      - name: Generate runtime manifest and notices
+      - name: Extract and validate Android Java runtimes from APK
         shell: bash
         run: |
           set -euo pipefail
           python3 - <<'PY'
-          import hashlib, json
+          import hashlib
+          import json
+          import re
+          import zipfile
           from pathlib import Path
-          root = Path("dist")
-          revision = "7d7578c5542f65751af4f50963fd74aaa6c5bf1c"
-          versions = {}
-          for version in ("8", "17", "21", "25"):
-              archive = root / f"SJLibraries-runtime-jre-{version}.zip"
-              versions[version] = {
-                  "asset": archive.name,
-                  "sha256": hashlib.sha256(archive.read_bytes()).hexdigest(),
-                  "abi": "arm64-v8a",
-                  "files": ["universal.tar.xz", "bin-arm64.tar.xz"],
-              }
-          (root / "runtime-manifest.json").write_text(json.dumps({
+
+          apk = Path("dist/source-apk") / __import__("os").environ["ZALITH_APK"]
+          out = Path("dist")
+          runtime_root = out / "runtime-zips"
+          runtime_root.mkdir(parents=True, exist_ok=True)
+
+          def version_path(path, version):
+              p = path.lower()
+              patterns = (
+                  rf"(^|[/_.-])jre[-_]?{version}([/_.-]|$)",
+                  rf"(^|[/_.-])internal[-_]?{version}([/_.-]|$)",
+                  rf"(^|[/_.-])java[-_]?{version}([/_.-]|$)",
+              )
+              return any(re.search(pattern, p) for pattern in patterns)
+
+          manifest = {
               "schema_version": 1,
               "repository": "SJLauncherDev/SJLibraries",
-              "source_repository": "ZalithLauncher/ZalithLauncher2",
-              "source_revision": revision,
-              "source_path": "ZalithLauncher/src/main/assets/runtimes",
-              "runtime_build_source": "https://github.com/ZalithLauncher/Android-OpenJDK-Build",
+              "source": {
+                  "repository": "ZalithLauncher/ZalithLauncher2",
+                  "release": __import__("os").environ["ZALITH_VERSION"],
+                  "asset": apk.name,
+                  "sha256": hashlib.sha256(apk.read_bytes()).hexdigest(),
+                  "url": f"https://github.com/ZalithLauncher/ZalithLauncher2/releases/download/{__import__('os').environ['ZALITH_VERSION']}/{apk.name}",
+              },
               "architecture": "arm64-v8a",
-              "versions": versions,
-          }, indent=2) + "\n")
+              "versions": {},
+          }
+
+          with zipfile.ZipFile(apk) as archive:
+              names = archive.namelist()
+              tar_names = [n for n in names if n.lower().endswith(".tar.xz")]
+
+              for version in (8, 17, 21, 25):
+                  selected = {}
+                  for filename in ("universal.tar.xz", "bin-arm64.tar.xz"):
+                      matches = [
+                          n for n in tar_names
+                          if n.rsplit("/", 1)[-1].lower() == filename
+                          and version_path(n, version)
+                      ]
+                      if len(matches) != 1:
+                          candidates = [
+                              n for n in tar_names
+                              if version_path(n, version)
+                          ]
+                          raise SystemExit(
+                              f"Expected exactly one {filename} for Java {version}; "
+                              f"found {len(matches)}. Runtime-path candidates: {candidates[:80]}. "
+                              f"APK tar.xz entries: {tar_names[:120]}"
+                          )
+                      selected[filename] = matches[0]
+
+                  folder = runtime_root / f"jre-{version}"
+                  folder.mkdir(parents=True, exist_ok=True)
+                  for filename, member in selected.items():
+                      with archive.open(member) as src, (folder / filename).open("wb") as dst:
+                          while True:
+                              chunk = src.read(1024 * 1024)
+                              if not chunk:
+                                  break
+                              dst.write(chunk)
+
+                  import lzma
+                  import tarfile
+                  contents = []
+                  for filename in selected:
+                      with tarfile.open(folder / filename, mode="r:xz") as tar:
+                          contents.extend(m.name.lstrip("./") for m in tar.getmembers())
+
+                  required = ("bin/java", "libjvm.so", "libjava.so")
+                  missing = [
+                      item for item in required
+                      if not any(name == item or name.endswith("/" + item) for name in contents)
+                  ]
+                  if missing:
+                      raise SystemExit(
+                          f"Java {version} runtime is incomplete; missing {missing}. "
+                          f"Archive members sample: {contents[:100]}"
+                      )
+
+                  checksums = {}
+                  for filename in selected:
+                      data = (folder / filename).read_bytes()
+                      checksums[filename] = hashlib.sha256(data).hexdigest()
+                  (folder / "SHA256SUMS").write_text(
+                      "".join(f"{digest}  {name}\n" for name, digest in checksums.items())
+                  )
+
+                  import subprocess
+                  zip_path = out / f"SJLibraries-runtime-jre-{version}.zip"
+                  subprocess.run(
+                      ["zip", "-q", "-9", str(zip_path),
+                       "universal.tar.xz", "bin-arm64.tar.xz", "SHA256SUMS"],
+                      cwd=folder,
+                      check=True,
+                  )
+                  manifest["versions"][str(version)] = {
+                      "asset": zip_path.name,
+                      "sha256": hashlib.sha256(zip_path.read_bytes()).hexdigest(),
+                      "abi": "arm64-v8a",
+                      "apk_entries": selected,
+                      "files": ["universal.tar.xz", "bin-arm64.tar.xz", "SHA256SUMS"],
+                  }
+                  print(f"Extracted and validated Java {version} from Universal APK")
+
+          (out / "runtime-manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
           PY
+
+      - name: Add runtime attribution notices
+        shell: bash
+        run: |
+          set -euo pipefail
           cp docs/OPENJDK-RUNTIME-NOTICES.md dist/OPENJDK-RUNTIME-NOTICES.md
           for VERSION in 8 17 21 25; do
             (cd "dist/runtime-zips/jre-$VERSION" && sha256sum -c SHA256SUMS)
+            test -s "dist/SJLibraries-runtime-jre-$VERSION.zip"
           done
+          test -s dist/runtime-manifest.json
 
       - name: Publish versioned Java runtime release
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
-          RUNTIME_TAG: runtime-7d7578c5542f65751af4f50963fd74aaa6c5bf1c
+          RUNTIME_TAG: runtime-zalith-${{ env.ZALITH_VERSION }}
         run: |
           set -euo pipefail
           if gh release view "$RUNTIME_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
@@ -132,6 +201,6 @@ jobs:
               dist/OPENJDK-RUNTIME-NOTICES.md \
               --repo "$GITHUB_REPOSITORY" \
               --target "$GITHUB_SHA" \
-              --title "SJ Prebuilt Java Runtimes $RUNTIME_TAG" \
-              --notes "Pinned Android OpenJDK runtime archives for Java 8, 17, 21 and 25 (ARM64). SHA-256 checksums and source provenance are included. No JDK compilation occurs in this packaging workflow."
+              --title "SJ Java Runtimes from Zalith Universal APK $RUNTIME_TAG" \
+              --notes "Java 8, 17, 21 and 25 ARM64 runtime archives extracted from the Zalith Launcher 2 Universal APK. The runtime manifest records the APK SHA-256 and exact APK entries. Runtime contents are validated and checksummed; no JDK compilation occurs."
           fi
