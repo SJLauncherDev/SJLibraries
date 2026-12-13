@@ -147,7 +147,7 @@ jobs:
                   import subprocess
                   zip_path = out / f"SJLibraries-runtime-jre-{version}.zip"
                   subprocess.run(
-                      ["zip", "-q", "-9", str(zip_path),
+                      ["zip", "-q", "-9", str(zip_path.resolve()),
                        "universal.tar.xz", "bin-arm64.tar.xz", "SHA256SUMS"],
                       cwd=folder,
                       check=True,
