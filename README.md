@@ -39,8 +39,8 @@ Supported Android ABI directory names:
 - SJ Launcher consumes a pinned SJLibraries release; it does not rebuild the renderer libraries.
 - Every packaged ELF is checked against its ABI directory and each release includes a manifest and SHA-256 checksums.
 - A renderer is available only for ABIs that contain verified binaries. Mesa and Zink are currently packaged for arm64-v8a only.
-- - Java 8, 17, 21 and 25 ARM64 runtime archives are mirrored unchanged from the pinned ZalithLauncher source revision and packaged as versioned Release assets. SJ Launcher downloads no runtime during APK build; the four runtime ZIPs are bundled into the ARM64 APK and installed on first use.
-- Runtime ZIPs contain the upstream universal archive and ARM64-specific archive, with SHA-256 checksums and source provenance. Runtime binaries are not compiled by SJLibraries CI.
+- Java 8, 17, 21 and 25 ARM64 runtime archives are extracted from the Zalith Launcher 2.9.3 Universal APK and packaged as versioned SJLibraries Release assets. SJ Launcher downloads no runtime during APK build; the four runtime ZIPs are bundled into the ARM64 APK and installed on first use.
+- Runtime ZIPs contain the Universal APK's `universal.tar.xz` and `bin-arm64.tar.xz` entries, with SHA-256 checksums and source APK provenance. Runtime binaries are not compiled by SJLibraries CI.
 
 ## Third-party licenses
 

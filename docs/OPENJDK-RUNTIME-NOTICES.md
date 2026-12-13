@@ -9,19 +9,14 @@ SJLibraries redistributes the following Android-compatible OpenJDK runtime archi
 
 ## Runtime binary provenance
 
-The universal and ARM64 archive files are copied byte-for-byte from:
+The runtime archives are extracted from the official Zalith Launcher 2 Universal APK release:
 
-- Project: https://github.com/ZalithLauncher/ZalithLauncher2
-- Source revision: `7d7578c5542f65751af4f50963fd74aaa6c5bf1c`
-- Source directory: `ZalithLauncher/src/main/assets/runtimes/jre-<major>/`
+- Project: https://github.com/ZalithLauncher/ZalithLauncher2/releases
+- Release: `2.9.3`
+- Asset: `ZalithLauncher-2.9.3.apk`
+- Asset type: Universal APK (contains multiple Android ABIs)
 
-The matching build and packaging references are:
-
-- https://github.com/ZalithLauncher/Android-OpenJDK-Build
-- https://github.com/FCL-Team/Android-OpenJDK-Build
-- https://github.com/PojavLauncherTeam/android-openjdk-build-multiarch
-
-SJLibraries does not compile or modify these JDK binaries. The packaging workflow verifies each source file against its pinned upstream Git blob ID, validates XZ archives, and records SHA-256 checksums for every release ZIP and its contents.
+SJLibraries CI extracts the Java 8, 17, 21 and 25 runtime archive entries needed for ARM64. It records the source APK SHA-256 and exact APK entry names in `runtime-manifest.json`, validates the extracted XZ/TAR contents, and generates SHA-256 checksums. No JDK compilation or runtime binary modification occurs.
 
 ## License and source notices
 

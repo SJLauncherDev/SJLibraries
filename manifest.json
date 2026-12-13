@@ -146,15 +146,16 @@
     ],
     "abi": "arm64-v8a",
     "source_repository": "ZalithLauncher/ZalithLauncher2",
-    "source_revision": "7d7578c5542f65751af4f50963fd74aaa6c5bf1c",
-    "source_path": "ZalithLauncher/src/main/assets/runtimes",
+    "source_release": "2.9.3",
+    "source_asset": "ZalithLauncher-2.9.3.apk",
+    "source_asset_type": "Universal APK",
     "archive_files": [
       "universal.tar.xz",
       "bin-arm64.tar.xz"
     ],
-    "release_tag": "runtime-7d7578c5542f65751af4f50963fd74aaa6c5bf1c",
+    "release_tag": "runtime-zalith-2.9.3",
     "license_notice": "docs/OPENJDK-RUNTIME-NOTICES.md",
     "source_manifest": "docs/runtime-sources.json",
-    "provenance": "Upstream archives are redistributed unchanged; SJLibraries CI verifies Git blob IDs and generates SHA-256 checksums. No JDK compilation occurs."
+    "provenance": "SJLibraries CI downloads the official Universal APK, extracts the Java runtime archives, validates contents, and records APK SHA-256 plus entry paths in runtime-manifest.json. No JDK compilation occurs."
   }
 }
