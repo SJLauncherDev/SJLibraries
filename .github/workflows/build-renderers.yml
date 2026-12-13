@@ -210,7 +210,7 @@ jobs:
         run: |
           set -euo pipefail
           RUNTIME_REV="7d7578c5542f65751af4f50963fd74aaa6c5bf1c"
-          RUNTIME_BASE="https://raw.githubusercontent.com/Star1xr/ZalithLauncher2Plus/${RUNTIME_REV}/ZalithLauncher/src/main/assets/runtimes"
+          RUNTIME_BASE="https://raw.githubusercontent.com/ZalithLauncher/ZalithLauncher2/${RUNTIME_REV}/ZalithLauncher/src/main/assets/runtimes"
           mkdir -p dist/runtime-zips
           fetch_runtime_file() {
             local version="$1" filename="$2" expected_blob="$3"
